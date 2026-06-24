@@ -60,35 +60,38 @@ class KosController extends Controller
                     }
                 });
             })
-            // Filter Fasilitas Kamar (JSON_CONTAINS)
-            ->when($request->filled('fasilitas'), function ($query) use ($request) {
-                $query->whereHas('kamars', function ($q) use ($request) {
-                    foreach ($request->fasilitas as $fasilitas) {
-                        $q->whereRaw('JSON_CONTAINS(fasilitas, ?)', [json_encode($fasilitas)]);
-                    }
-                });
-            })
-            // Filter Tipe Kos
+            // Filter Kamar: gabungkan fasilitas + harga + tipe_harga dalam 1 whereHas
+            // agar semua kondisi harus terpenuhi di KAMAR YANG SAMA
+            ->when(
+                $request->filled('fasilitas') || $request->filled('min_harga') || $request->filled('max_harga') || $request->filled('tipe_harga'),
+                function ($query) use ($request) {
+                    $query->whereHas('kamars', function ($q) use ($request) {
+                        $q->where('status', 'tersedia');
+
+                        if ($request->filled('fasilitas')) {
+                            foreach ($request->fasilitas as $fasilitas) {
+                                $q->whereRaw('JSON_CONTAINS(fasilitas, ?)', [json_encode($fasilitas)]);
+                            }
+                        }
+                        if ($request->filled('min_harga')) {
+                            $q->where('harga', '>=', $request->min_harga);
+                        }
+                        if ($request->filled('max_harga')) {
+                            $q->where('harga', '<=', $request->max_harga);
+                        }
+                        if ($request->filled('tipe_harga')) {
+                            $q->where('tipe_harga', $request->tipe_harga);
+                        }
+                    });
+                }
+            )
+            // Filter Tipe Kos (level kos, bukan kamar)
             ->when($request->filled('tipe_kos'), function ($query) use ($request) {
                 $query->where('tipe_kos', $request->tipe_kos);
             })
-            // Filter Harga
-            ->when($request->filled('min_harga') || $request->filled('max_harga'), function ($query) use ($request) {
-                $query->whereHas('kamars', function ($q) use ($request) {
-                    $q->where('status', 'tersedia');
-                    if ($request->filled('min_harga')) {
-                        $q->where('harga', '>=', $request->min_harga);
-                    }
-                    if ($request->filled('max_harga')) {
-                        $q->where('harga', '<=', $request->max_harga);
-                    }
-                });
-            })
-            // Filter Tipe Harga
-            ->when($request->filled('tipe_harga'), function ($query) use ($request) {
-                $query->whereHas('kamars', function ($q) use ($request) {
-                    $q->where('tipe_harga', $request->tipe_harga);
-                });
+            // Relevance ordering: exact name match muncul duluan
+            ->when($search, function ($query) use ($search) {
+                $query->orderByRaw("CASE WHEN nama_kos LIKE ? THEN 0 ELSE 1 END", ["%$search%"]);
             })
             ->latest()
             ->paginate(6)
@@ -99,11 +102,13 @@ class KosController extends Controller
             $this->recommendationScoring->learnFromSearchResult(Auth::user(), $kos->first());
         }
 
-        // Pass filter params ke view untuk menampilkan harga yang sesuai filter
+        // Pass SEMUA filter params ke view untuk menampilkan harga yg sesuai
         $filterMinHarga = $request->min_harga;
         $filterMaxHarga = $request->max_harga;
+        $filterTipeHarga = $request->tipe_harga;
+        $filterFasilitas = $request->fasilitas;
 
-        return view('penyewa.cari', compact('kos', 'search', 'filterMinHarga', 'filterMaxHarga'));
+        return view('penyewa.cari', compact('kos', 'search', 'filterMinHarga', 'filterMaxHarga', 'filterTipeHarga', 'filterFasilitas'));
     }
 
     // fungsi untuk menyimpan preferensi user berdasarkan kos yang dilihat

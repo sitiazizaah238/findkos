@@ -228,7 +228,7 @@
                                     $fasKos = is_array($k->fasilitas) ? $k->fasilitas : [];
                                     $kamarTersedia = $k->kamars->where('status', 'tersedia');
 
-                                    // Filter kamar sesuai range harga yang dipilih user
+                                    // Filter kamar sesuai SEMUA filter yang aktif
                                     $kamarFiltered = $kamarTersedia;
                                     if (!empty($filterMinHarga)) {
                                         $kamarFiltered = $kamarFiltered->where('harga', '>=', $filterMinHarga);
@@ -236,12 +236,25 @@
                                     if (!empty($filterMaxHarga)) {
                                         $kamarFiltered = $kamarFiltered->where('harga', '<=', $filterMaxHarga);
                                     }
+                                    if (!empty($filterTipeHarga)) {
+                                        $kamarFiltered = $kamarFiltered->where('tipe_harga', $filterTipeHarga);
+                                    }
+                                    if (!empty($filterFasilitas)) {
+                                        $kamarFiltered = $kamarFiltered->filter(function ($kamar) use ($filterFasilitas) {
+                                            $fas = is_array($kamar->fasilitas) ? $kamar->fasilitas : [];
+                                            foreach ($filterFasilitas as $f) {
+                                                if (!in_array($f, $fas)) return false;
+                                            }
+                                            return true;
+                                        });
+                                    }
 
-                                    // Jika ada filter harga, tampilkan hanya kamar yg sesuai filter
-                                    $kamarDisplay = $kamarFiltered->isNotEmpty() ? $kamarFiltered : $kamarTersedia;
+                                    // Jika ada filter aktif, tampilkan hanya kamar yg match
+                                    $hasFilter = !empty($filterMinHarga) || !empty($filterMaxHarga) || !empty($filterTipeHarga) || !empty($filterFasilitas);
+                                    $kamarDisplay = $hasFilter ? $kamarFiltered : $kamarTersedia;
                                     $kamarTermurah = $kamarDisplay->sortBy('harga')->first();
                                     $kamarTermahal = $kamarDisplay->sortBy('harga')->last();
-                                    $tipeHargaList = $kamarTersedia->pluck('tipe_harga')->unique();
+                                    $tipeHargaList = $kamarDisplay->pluck('tipe_harga')->unique();
                                 @endphp
 
                                 <div class="col-md-6 col-lg-4">
