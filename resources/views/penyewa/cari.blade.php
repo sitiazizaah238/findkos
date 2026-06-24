@@ -57,7 +57,7 @@
                     <form method="GET" action="{{ route('penyewa.cari.kos') }}"
                         class="d-flex gap-2 align-items-center flex-wrap">
                         {{-- Pertahankan nilai filter saat search --}}
-                        @foreach (request()->except('search') as $key => $value)
+                        @foreach (request()->except(['search', 'page']) as $key => $value)
                             @if (is_array($value))
                                 @foreach ($value as $v)
                                     <input type="hidden" name="{{ $key }}[]" value="{{ $v }}">
