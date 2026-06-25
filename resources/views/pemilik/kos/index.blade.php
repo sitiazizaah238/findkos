@@ -258,7 +258,7 @@
 
                     {{-- KANAN (TOMBOL TAMBAH) --}}
                     <a href="{{ route('pemilik.kos.create') }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Tambah Kos
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Kos Baru
                     </a>
 
                 </div>

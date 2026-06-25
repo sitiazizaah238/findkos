@@ -97,14 +97,14 @@
 
                     {{-- TOMBOL TAMBAH --}}
                     <a href="{{ route('pemilik.kamar.create') }}" class="btn btn-primary d-block w-100 py-2">
-                        <i class="bi bi-plus-circle me-1"></i> Tambah Kamar
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Kamar Baru
                     </a>
 
                 </div>
                 {{-- TOMBOL TAMBAH DESKTOP --}}
                 <div class="d-none d-md-flex justify-content-end mb-2">
                     <a href="{{ route('pemilik.kamar.create') }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Tambah Kamar
+                        <i class="bi bi-plus-circle me-1"></i> Tambah Kamar Baru
                     </a>
                 </div>
 

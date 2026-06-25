@@ -81,11 +81,14 @@
             {{-- CONTENT --}}
             <div class="p-4">
 
-                <h3 class="fw-bold mb-1 d-flex align-items-center" style="font-size: 30px;">
-                    Selamat Datang {{ Auth::user()->name }}!
+                <h3 class="fw-bold mb-1 d-flex align-items-center gap-2" style="font-size: 23px;">
+                    <i class="bi bi-person-workspace text-primary"></i>
+                    Selamat Datang, {{ Auth::user()->name }}
                 </h3>
-                <small class="text-muted">Dashboard / Ringkasan</small>
 
+                <small class="text-muted">
+                    Informasi dan aktivitas akun tersedia pada halaman ini.
+                </small>
                 {{-- ====== CARD STATISTIK ====== --}}
                 {{-- ====== STYLE HOVER CARD ====== --}}
                 <style>
@@ -217,7 +220,7 @@
                     {{-- DONUT CHART --}}
                     <div class="col-12 col-md-4">
                         <div class="card p-3 pb-2 shadow-sm">
-                           <h6 class="fw-bold border-bottom pb-2">Status Kamar</h6>
+                            <h6 class="fw-bold border-bottom pb-2">Status Kamar</h6>
                             <div style="height:200px; display:flex; align-items:center; justify-content:center;">
                                 <canvas id="donutChart"></canvas>
                             </div>

@@ -376,7 +376,7 @@
                                             {{-- Tombol --}}
                                             <div class="mt-auto">
                                                 <a href="{{ route('penyewa.kos.detail', ['id' => $k->id, 'from' => 'cari']) }}"
-                                                    class="btn btn-primary w-100">Detail</a>
+                                                    class="btn btn-primary w-100">Lihat Detail</a>
                                             </div>
 
                                         </div>

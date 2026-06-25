@@ -129,13 +129,6 @@
                                 </div>
 
                             </div>
-                            {{-- BUTTON KEMBALI (DI BAWAH CARD FOTO) --}}
-                            <div class="mb-4">
-                                <a href="{{ route('pemilik.kamar.index') }}"
-                                    class="btn btn-outline-primary px-4 rounded-pill">
-                                    <i class="bi bi-arrow-left"></i> Kembali
-                                </a>
-                            </div>
                         @else
                             <p class="text-muted">Foto tidak tersedia</p>
                         @endif
@@ -193,10 +186,7 @@
                                     </div>
                                 </div>
 
-                                <div class="mt-3">
-                                    <div class="text-muted mb-1">Deskripsi Kamar</div>
-                                    <div>{{ $kamar->deskripsi }}</div>
-                                </div>
+
                                 {{-- FASILITAS DI DALAM INFO CARD --}}
                                 @php
                                     $fasilitas = [];
@@ -208,27 +198,67 @@
                                     }
                                 @endphp
 
-                                @if (!empty($fasilitas))
-                                    <hr class="my-3">
 
-                                    <div>
-                                        <div class="text-muted mb-2">Fasilitas Kamar</div>
-
-                                        <div class="row g-2">
-                                            @foreach ($fasilitas as $item)
-                                                <div class="col-6">
-                                                    <div class="d-flex align-items-center gap-2 border rounded-pill px-3 py-2"
-                                                        style="font-size:14px;background:#f8f9fa;">
-                                                        <i class="bi bi-check-circle-fill text-success"></i>
-                                                        {{ $item }}
-                                                    </div>
-                                                </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                @endif
                             </div>
                         </div>
+                    </div>
+
+                </div>
+                <div class="row mt-3">
+
+                    {{-- FASILITAS --}}
+                    <div class="col-md-7">
+
+                        @if (!empty($fasilitas))
+                            <div class="card shadow-sm border-0" style="border-radius:15px;">
+                                <div class="card-body">
+
+                                    <h5 class="fw-bold mb-3">
+                                        <i class="bi bi-stars me-2"></i>
+                                        Fasilitas Kamar
+                                    </h5>
+
+                                    <div class="row g-2">
+                                        @foreach ($fasilitas as $item)
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center gap-2 border rounded-pill px-3 py-2"
+                                                    style="background:#f8f9fa;">
+                                                    <i class="bi bi-check-circle-fill text-success"></i>
+                                                    {{ $item }}
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                </div>
+                            </div>
+                        @endif
+
+                    </div>
+
+                    {{-- DESKRIPSI --}}
+                    <div class="col-md-5">
+
+                        <div class="card shadow-sm border-0" style="border-radius:15px;">
+                            <div class="card-body">
+
+                                <h5 class="fw-bold mb-3">
+                                    <i class="bi bi-file-text me-2"></i>
+                                    Deskripsi Kamar
+                                </h5>
+
+                                {{ $kamar->deskripsi }}
+
+                            </div>
+                        </div>
+
+                        <div class="mt-3">
+                            <a href="{{ route('pemilik.kamar.index') }}" class="btn btn-outline-primary px-4 rounded-pill">
+                                <i class="bi bi-arrow-left"></i>
+                                Kembali
+                            </a>
+                        </div>
+
                     </div>
 
                 </div>
@@ -260,4 +290,45 @@
             </div>
         </div>
     </div>
+    <style>
+/* MOBILE */
+@media (max-width: 768px) {
+
+    /* Hilangkan jarak paksa di card kanan */
+    .col-md-5 > div[style*="height:38px"] {
+        display: none;
+    }
+
+    /* Kasih jarak antar kolom */
+    .col-md-5,
+    .col-md-7 {
+        margin-bottom: 15px;
+    }
+
+    /* Card fasilitas */
+    .col-md-7 .row.g-2 > div {
+        margin-bottom: 8px;
+    }
+
+    /* Fasilitas jadi 1 kolom penuh di HP */
+    .col-md-7 .row.g-2 .col-6 {
+        width: 100%;
+    }
+
+    /* Tombol kembali full width biar rapi */
+    .btn-outline-primary.rounded-pill {
+        width: 100%;
+    }
+
+    /* Judul kamar */
+    h1.fw-bold.mb-4 {
+        font-size: 24px !important;
+    }
+
+    /* Foto carousel */
+    #carouselFotoKamar img {
+        max-height: 250px !important;
+    }
+}
+</style>
 @endsection
