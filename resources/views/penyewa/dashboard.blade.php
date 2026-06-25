@@ -98,8 +98,14 @@
             {{-- ================= CONTENT ================= --}}
             <div class="p-4" style="background:#f5f7fb;min-height:100vh;">
 
-                <h3 class="fw-bold" style="font-size: 30px;">Dashboard Penyewa</h3>
-                <small class="text-muted">Halo! Selamat Datang {{ Auth::user()->name }}</small>
+                <h3 class="fw-bold d-flex align-items-center gap-2 mb-1" style="font-size: 24px;">
+                   <i class="bi bi-person-workspace text-primary"></i>
+                    Selamat Datang, {{ Auth::user()->name }}
+                </h3>
+
+                <p class="text-muted mb-0" style="font-size: 14px;">
+                    Berikut ringkasan informasi akun dan aktivitas sewa kos Anda.
+                </p>
                 @php
                     use App\Models\PengajuanSewa;
                     use App\Models\Pembayaran;
@@ -376,9 +382,9 @@
                         </div>
                     </div>
                 </div>
-@php
-    $punyaRiwayat = \App\Models\UserPreference::where('user_id', auth()->id())->exists();
-@endphp
+                @php
+                    $punyaRiwayat = \App\Models\UserPreference::where('user_id', auth()->id())->exists();
+                @endphp
                 {{-- ================= REKOMENDASI KOS ================= --}}
                 <div class="card mt-4 p-3 shadow-sm">
 
@@ -387,187 +393,190 @@
                     </h6>
 
                     <div class="row g-4">
-  {{-- ❗ KUNCI UTAMA: akun baru tidak tampilkan rekomendasi --}}
-        @if(!$punyaRiwayat)
-
-            <div class="col-12 text-center py-5">
-                <div class="card border-0 shadow-sm p-5" style="border-radius: 20px;">
-                    <i class="bi bi-search fs-1 text-primary mb-3"></i>
-                    <h5 class="fw-bold">Belum Ada Rekomendasi</h5>
-                    <p class="text-muted">
-                        Kami belum mengenal seleramu. Silakan gunakan fitur
-                        <strong>"Cari Kos"</strong> untuk mulai mendapatkan rekomendasi.
-                    </p>
-                    <div class="mt-3 d-flex justify-content-center">
-                        <a href="{{ route('penyewa.cari.kos') }}"
-                           class="btn btn-primary px-4 py-2 rounded-pill shadow-sm" style="width: fit-content;">
-                            <i class="bi bi-search me-1"></i> Mulai Mencari
-                        </a>
-                    </div>
-                </div>
-            </div>
-                @else
-                        {{-- Bagian Card Rekomendasi --}}
-                        @forelse($rekomendasi as $k)
-                            @php
-                                $tipeIcon = match ($k->tipe_kos) {
-                                    'putra' => 'bi-gender-male',
-                                    'putri' => 'bi-gender-female',
-                                    'campur' => 'bi-gender-ambiguous',
-                                    default => 'bi-house',
-                                };
-                                $fasKos = is_array($k->fasilitas) ? $k->fasilitas : [];
-                                $kamarTermurah = $k->kamars->sortBy('harga')->first();
-                                $kamarTermahal = $k->kamars->sortBy('harga')->last();
-                            @endphp
-                            <div class="col-md-4">
-                                <div class="card shadow-sm border-0 h-100" style="border-radius:16px; overflow:hidden;">
-
-                                    {{-- Badge Skor AI --}}
-                                    <div class="position-absolute p-2" style="z-index:1;">
-                                        <span
-                                            class="badge {{ $k->similarity_score >= 80 ? 'bg-success' : 'bg-primary' }} shadow">
-                                            {{ round($k->similarity_score) }}% - {{ $k->label }}
-                                        </span>
-                                    </div>
-
-                                    {{-- Foto --}}
-                                    @php
-                                        $fotos = is_array($k->foto) ? $k->foto : json_decode($k->foto, true);
-                                    @endphp
-
-                                    @if ($fotos && count($fotos) > 0)
-                                        <div id="carouselKos{{ $k->id }}" class="carousel slide"
-                                            data-bs-ride="carousel">
-                                            <div class="carousel-inner">
-
-                                                @foreach ($fotos as $index => $foto)
-                                                    <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
-                                                        <img src="{{ asset('storage/' . $foto) }}" class="d-block w-100"
-                                                            style="height:180px; object-fit:cover;">
-                                                    </div>
-                                                @endforeach
-
-                                            </div>
-
-                                            {{-- TOMBOL PREV --}}
-                                            @if (count($fotos) > 1)
-                                                <button class="carousel-control-prev" type="button"
-                                                    data-bs-target="#carouselKos{{ $k->id }}"
-                                                    data-bs-slide="prev">
-                                                    <span class="carousel-control-prev-icon"></span>
-                                                </button>
-
-                                                {{-- TOMBOL NEXT --}}
-                                                <button class="carousel-control-next" type="button"
-                                                    data-bs-target="#carouselKos{{ $k->id }}"
-                                                    data-bs-slide="next">
-                                                    <span class="carousel-control-next-icon"></span>
-                                                </button>
-                                            @endif
-                                        </div>
-                                    @else
-                                        <div style="height:180px; background:#dee2e6;"
-                                            class="d-flex align-items-center justify-content-center">
-                                            <i class="bi bi-house fs-1 text-muted"></i>
-                                        </div>
-                                    @endif
-
-                                    <div class="card-body d-flex flex-column">
-
-                                        <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
-                                            <h6 class="fw-bold mb-0" style="min-width:0;">
-                                                {{ $k->nama_kos }}</h6>
-                                            <span class="badge bg-primary flex-shrink-0">
-                                                <i class="bi {{ $tipeIcon }} me-1"></i>{{ ucfirst($k->tipe_kos) }}
-                                            </span>
-                                        </div>
-
-                                        {{-- 2. Alamat --}}
-                                        <small class="text-muted mb-2 d-block">
-                                            <i class="bi bi-geo-alt"></i> {{ $k->lokasi }}
-                                        </small>
-
-                                        {{-- 3. Fasilitas Kos --}}
-                                        @php
-                                            $fasKos = is_array($k->fasilitas) ? $k->fasilitas : [];
-                                        @endphp
-                                        @if (count($fasKos) > 0)
-                                            <div class="mb-2">
-                                                <small class="text-muted fw-semibold">
-                                                    <i class="bi bi-building me-1 text-primary"></i>Fasilitas:
-                                                </small>
-                                                <div class="d-flex flex-wrap gap-1 mt-1">
-                                                    @foreach ($fasKos as $fas)
-                                                        <span class="badge text-dark d-flex align-items-center gap-1"
-                                                            style="background: linear-gradient(135deg, #e8f4fd, #d1ecf1); border: 1px solid #bee5eb; font-weight:500;">
-                                                            <i
-                                                                class="bi {{ $fasilitasIcon[$fas] ?? 'bi-check-circle' }} text-primary"></i>
-                                                            {{ $fas }}
-                                                        </span>
-                                                    @endforeach
-                                                </div>
-                                            </div>
-                                        @endif
-
-                                        {{-- 4. Harga --}}
-                                        @php
-                                            $kamarTermurah = $k->kamars->sortBy('harga')->first();
-                                            $kamarTermahal = $k->kamars->sortBy('harga')->last();
-                                        @endphp
-                                        <div class="mb-3">
-                                            @if ($kamarTermurah)
-                                                <small class="text-muted fw-semibold">
-                                                    <i class="bi bi-tag me-1 text-primary"></i>Harga mulai
-                                                    dari:
-                                                </small>
-                                                <div>
-                                                    <span class="fw-bold text-dark">
-                                                        Rp{{ number_format($kamarTermurah->harga, 0, ',', '.') }}
-                                                    </span>
-                                                    @if ($kamarTermahal && $kamarTermahal->harga != $kamarTermurah->harga)
-                                                        <span class="text-muted"> – </span>
-                                                        <span class="fw-bold text-dark">
-                                                            Rp{{ number_format($kamarTermahal->harga, 0, ',', '.') }}
-                                                        </span>
-                                                    @endif
-                                                    <span
-                                                        class="text-muted">/{{ ucfirst($kamarTermurah->tipe_harga) }}</span>
-                                                </div>
-                                            @else
-                                                <small class="text-muted">Belum ada kamar tersedia</small>
-                                            @endif
-                                        </div>
-                                        {{-- 5. Tombol Detail --}}
-                                        <div class="mt-auto">
-                                            <a href="{{ route('penyewa.kos.detail', $k->id) }}"
-                                                class="btn btn-primary w-100">
-                                                Lihat Detail
-                                            </a>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        @empty
+                        {{-- ❗ KUNCI UTAMA: akun baru tidak tampilkan rekomendasi --}}
+                        @if (!$punyaRiwayat)
                             <div class="col-12 text-center py-5">
                                 <div class="card border-0 shadow-sm p-5" style="border-radius: 20px;">
                                     <i class="bi bi-search fs-1 text-primary mb-3"></i>
                                     <h5 class="fw-bold">Belum Ada Rekomendasi</h5>
                                     <p class="text-muted">
                                         Kami belum mengenal seleramu. Silakan gunakan fitur
-                                        <strong>"Cari Kos"</strong> dan gunakan filter untuk membantu AI
-                                        kami bekerja.
+                                        <strong>"Cari Kos"</strong> untuk mulai mendapatkan rekomendasi.
                                     </p>
-                                    <div class="mt-2">
+                                    <div class="mt-3 d-flex justify-content-center">
                                         <a href="{{ route('penyewa.cari.kos') }}"
-                                            class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
-                                            <i class="bi bi-search me-1"></i> Mulai Mencari Sekarang
+                                            class="btn btn-primary px-4 py-2 rounded-pill shadow-sm"
+                                            style="width: fit-content;">
+                                            <i class="bi bi-search me-1"></i> Mulai Mencari
                                         </a>
                                     </div>
                                 </div>
                             </div>
-                        @endforelse
-  @endif
+                        @else
+                            {{-- Bagian Card Rekomendasi --}}
+                            @forelse($rekomendasi as $k)
+                                @php
+                                    $tipeIcon = match ($k->tipe_kos) {
+                                        'putra' => 'bi-gender-male',
+                                        'putri' => 'bi-gender-female',
+                                        'campur' => 'bi-gender-ambiguous',
+                                        default => 'bi-house',
+                                    };
+                                    $fasKos = is_array($k->fasilitas) ? $k->fasilitas : [];
+                                    $kamarTermurah = $k->kamars->sortBy('harga')->first();
+                                    $kamarTermahal = $k->kamars->sortBy('harga')->last();
+                                @endphp
+                                <div class="col-md-4">
+                                    <div class="card shadow-sm border-0 h-100"
+                                        style="border-radius:16px; overflow:hidden;">
+
+                                        {{-- Badge Skor AI --}}
+                                        <div class="position-absolute p-2" style="z-index:1;">
+                                            <span
+                                                class="badge {{ $k->similarity_score >= 80 ? 'bg-success' : 'bg-primary' }} shadow">
+                                                {{ round($k->similarity_score) }}% - {{ $k->label }}
+                                            </span>
+                                        </div>
+
+                                        {{-- Foto --}}
+                                        @php
+                                            $fotos = is_array($k->foto) ? $k->foto : json_decode($k->foto, true);
+                                        @endphp
+
+                                        @if ($fotos && count($fotos) > 0)
+                                            <div id="carouselKos{{ $k->id }}" class="carousel slide"
+                                                data-bs-ride="carousel">
+                                                <div class="carousel-inner">
+
+                                                    @foreach ($fotos as $index => $foto)
+                                                        <div class="carousel-item {{ $index == 0 ? 'active' : '' }}">
+                                                            <img src="{{ asset('storage/' . $foto) }}"
+                                                                class="d-block w-100"
+                                                                style="height:180px; object-fit:cover;">
+                                                        </div>
+                                                    @endforeach
+
+                                                </div>
+
+                                                {{-- TOMBOL PREV --}}
+                                                @if (count($fotos) > 1)
+                                                    <button class="carousel-control-prev" type="button"
+                                                        data-bs-target="#carouselKos{{ $k->id }}"
+                                                        data-bs-slide="prev">
+                                                        <span class="carousel-control-prev-icon"></span>
+                                                    </button>
+
+                                                    {{-- TOMBOL NEXT --}}
+                                                    <button class="carousel-control-next" type="button"
+                                                        data-bs-target="#carouselKos{{ $k->id }}"
+                                                        data-bs-slide="next">
+                                                        <span class="carousel-control-next-icon"></span>
+                                                    </button>
+                                                @endif
+                                            </div>
+                                        @else
+                                            <div style="height:180px; background:#dee2e6;"
+                                                class="d-flex align-items-center justify-content-center">
+                                                <i class="bi bi-house fs-1 text-muted"></i>
+                                            </div>
+                                        @endif
+
+                                        <div class="card-body d-flex flex-column">
+
+                                            <div class="d-flex align-items-start justify-content-between gap-2 mb-1">
+                                                <h6 class="fw-bold mb-0" style="min-width:0;">
+                                                    {{ $k->nama_kos }}</h6>
+                                                <span class="badge bg-primary flex-shrink-0">
+                                                    <i
+                                                        class="bi {{ $tipeIcon }} me-1"></i>{{ ucfirst($k->tipe_kos) }}
+                                                </span>
+                                            </div>
+
+                                            {{-- 2. Alamat --}}
+                                            <small class="text-muted mb-2 d-block">
+                                                <i class="bi bi-geo-alt"></i> {{ $k->lokasi }}
+                                            </small>
+
+                                            {{-- 3. Fasilitas Kos --}}
+                                            @php
+                                                $fasKos = is_array($k->fasilitas) ? $k->fasilitas : [];
+                                            @endphp
+                                            @if (count($fasKos) > 0)
+                                                <div class="mb-2">
+                                                    <small class="text-muted fw-semibold">
+                                                        <i class="bi bi-building me-1 text-primary"></i>Fasilitas:
+                                                    </small>
+                                                    <div class="d-flex flex-wrap gap-1 mt-1">
+                                                        @foreach ($fasKos as $fas)
+                                                            <span class="badge text-dark d-flex align-items-center gap-1"
+                                                                style="background: linear-gradient(135deg, #e8f4fd, #d1ecf1); border: 1px solid #bee5eb; font-weight:500;">
+                                                                <i
+                                                                    class="bi {{ $fasilitasIcon[$fas] ?? 'bi-check-circle' }} text-primary"></i>
+                                                                {{ $fas }}
+                                                            </span>
+                                                        @endforeach
+                                                    </div>
+                                                </div>
+                                            @endif
+
+                                            {{-- 4. Harga --}}
+                                            @php
+                                                $kamarTermurah = $k->kamars->sortBy('harga')->first();
+                                                $kamarTermahal = $k->kamars->sortBy('harga')->last();
+                                            @endphp
+                                            <div class="mb-3">
+                                                @if ($kamarTermurah)
+                                                    <small class="text-muted fw-semibold">
+                                                        <i class="bi bi-tag me-1 text-primary"></i>Harga mulai
+                                                        dari:
+                                                    </small>
+                                                    <div>
+                                                        <span class="fw-bold text-dark">
+                                                            Rp{{ number_format($kamarTermurah->harga, 0, ',', '.') }}
+                                                        </span>
+                                                        @if ($kamarTermahal && $kamarTermahal->harga != $kamarTermurah->harga)
+                                                            <span class="text-muted"> – </span>
+                                                            <span class="fw-bold text-dark">
+                                                                Rp{{ number_format($kamarTermahal->harga, 0, ',', '.') }}
+                                                            </span>
+                                                        @endif
+                                                        <span
+                                                            class="text-muted">/{{ ucfirst($kamarTermurah->tipe_harga) }}</span>
+                                                    </div>
+                                                @else
+                                                    <small class="text-muted">Belum ada kamar tersedia</small>
+                                                @endif
+                                            </div>
+                                            {{-- 5. Tombol Detail --}}
+                                            <div class="mt-auto">
+                                                <a href="{{ route('penyewa.kos.detail', $k->id) }}"
+                                                    class="btn btn-primary w-100">
+                                                    Lihat Detail
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <div class="col-12 text-center py-5">
+                                    <div class="card border-0 shadow-sm p-5" style="border-radius: 20px;">
+                                        <i class="bi bi-search fs-1 text-primary mb-3"></i>
+                                        <h5 class="fw-bold">Belum Ada Rekomendasi</h5>
+                                        <p class="text-muted">
+                                            Kami belum mengenal seleramu. Silakan gunakan fitur
+                                            <strong>"Cari Kos"</strong> dan gunakan filter untuk membantu AI
+                                            kami bekerja.
+                                        </p>
+                                        <div class="mt-2">
+                                            <a href="{{ route('penyewa.cari.kos') }}"
+                                                class="btn btn-primary px-4 py-2 rounded-pill shadow-sm">
+                                                <i class="bi bi-search me-1"></i> Mulai Mencari Sekarang
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforelse
+                        @endif
                     </div>
 
                 </div>

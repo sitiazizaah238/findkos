@@ -50,7 +50,7 @@
             <div class="p-4" style="background:#f5f7fb;min-height:100vh;">
 
                 <h3 class="fw-bold" style="font-size: 30px;">Pencarian Kos Tersedia</h3>
-                <small class="text-muted">Menampilkan/Mencari kos berdasarkan nama atau lokasi ter</small>
+                <small class="text-muted">Menampilkan/Mencari kos berdasarkan nama atau lokasi</small>
 
                 {{-- FORM SEARCH (terpisah dari form filter) --}}
                 <div class="mt-3 mb-4 d-flex gap-2 align-items-center flex-wrap">
@@ -69,7 +69,7 @@
 
                         <div class="input-group" style="max-width:400px;">
                             <input type="text" name="search" value="{{ request('search') }}" class="form-control"
-                                placeholder="Cari nama kos...">
+                                placeholder="Cari nama kos atau lokasi...">
                             <button type="submit" class="btn btn-primary">Cari</button>
                         </div>
                     </form>

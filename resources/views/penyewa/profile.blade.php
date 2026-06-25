@@ -177,14 +177,17 @@
             </div>
         </div>
     </div>
-    <script>
-        Swal.fire({
-            icon: 'success',
-            title: 'Berhasil!',
-            text: '{{ session('success') }}',
-            confirmButtonColor: '#0d6efd'
-        });
-    </script>
+    @if(session('success'))
+<script>
+    Swal.fire({
+        icon: 'success',
+        title: 'Berhasil Diperbarui!',
+        text: '{{ session('success') }}',
+        confirmButtonColor: '#0d6efd',
+        confirmButtonText: 'OK'
+    });
+</script>
+@endif
     <style>
     .foto-preview{
         width:90px;
