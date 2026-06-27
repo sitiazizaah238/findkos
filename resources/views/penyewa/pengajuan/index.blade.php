@@ -475,8 +475,12 @@
 
                                     <div class="mb-3">
                                         <label class="fw-semibold mb-2">Pilih Metode Pembayaran</label>
+@php
+    $metodeAktif = $item->kos->user->metodePembayaran
+        ->where('status', 'aktif');
+@endphp
 
-                                        @forelse($item->kos->user->metodePembayaran ?? [] as $metode)
+@forelse($metodeAktif as $metode)
                                             <label
                                                 class="payment-method-option rounded-3 p-2 mb-2 d-flex justify-content-between align-items-center w-100">
                                                 <div class="d-flex gap-2 align-items-start">

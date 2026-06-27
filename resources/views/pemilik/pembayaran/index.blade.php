@@ -45,10 +45,10 @@
     <div class="d-flex align-items-center gap-2">
 
         {{-- NOTIF --}}
-        <div>
-            @include('components.chat-icon-pemilik')
-            @include('components.notif-pemilik')
-        </div>
+       <div class="d-flex align-items-center gap-2 flex-nowrap">
+    @include('components.chat-icon-pemilik')
+    @include('components.notif-pemilik')
+</div>
 
         {{-- PROFILE --}}
         <button type="button"
