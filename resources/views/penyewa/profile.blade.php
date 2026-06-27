@@ -37,7 +37,7 @@
             <div class="p-4" style="background:#f5f7fb;min-height:100vh;">
 
                 <h3 class="fw-bold" style="font-size:30px;">
-                    Profile Penyewa
+                    Profile Saya
                 </h3>
                 <small class="text-muted">
                     Manajemen Akun / Profile Penyewa

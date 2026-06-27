@@ -111,8 +111,10 @@
             </div>
             <div class="p-4">
 
-                <h3 class="fw-bold">Profile Pemilik</h3>
-                <small class="text-muted">Manajemen Akun / Profile Pemilik</small>
+               <h3 class="fw-bold" style="font-size:30px;">
+                    Profile Saya
+                </h3>
+                <small class="text-muted">Manajemen Akun / Profile</small>
 
 
 
@@ -120,7 +122,7 @@
 
                     <h6 class="fw-bold mb-3">
                         <i class="bi bi-person-badge"></i>
-                        Edit Profile Pemilik
+                        Edit Profile
                     </h6>
 
                     <form action="{{ route('pemilik.profile.update') }}" method="POST" enctype="multipart/form-data">

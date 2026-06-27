@@ -42,7 +42,9 @@
             {{-- CONTENT --}}
             <div class="p-4">
 
-                <h3 class="fw-bold mb-1">Profile ADMIN</h3>
+                <h3 class="fw-bold" style="font-size:30px;">
+                    Profile Admin
+                </h3>
                 <small class="text-muted">
                     Manajemen Akun / <span class="text-primary">Profile Admin</span>
                 </small>
