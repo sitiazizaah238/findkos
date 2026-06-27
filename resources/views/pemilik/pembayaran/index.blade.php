@@ -109,8 +109,7 @@
                                 <th>Nama Metode</th>
                                 <th>Atas Nama</th>
                                 <th>No Rekening</th>
-                                <th>Gambar</th>
-                                <th>Status</th>
+                                <th>Status Metode</th>
                                 <th>Aksi</th>
                             </tr>
                         </thead>
@@ -123,15 +122,6 @@
                                     <td>{{ $item->nama_metode }}</td>
                                     <td>{{ $item->atas_nama }}</td>
                                     <td>{{ $item->no_rekening ?? '-' }}</td>
-
-                                    <td>
-                                        @if ($item->gambar)
-                                            <img src="{{ asset('storage/' . $item->gambar) }}"
-                                                 style="width:40px;height:40px;border-radius:6px;object-fit:cover;">
-                                        @else
-                                            -
-                                        @endif
-                                    </td>
 
                                     <td>
                                         @if ($item->status == 'aktif')

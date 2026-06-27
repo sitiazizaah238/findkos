@@ -94,16 +94,7 @@
                                 value="{{ $metode->no_rekening }}">
                         </div>
 
-                        <div class="mb-3">
-                            <label>Gambar</label>
-                            <input type="file" name="gambar" class="form-control">
-
-                            @if ($metode->gambar)
-                                <div class="mt-2">
-                                    <img src="{{ asset('storage/' . $metode->gambar) }}" width="100">
-                                </div>
-                            @endif
-                        </div>
+                     
 
                         <div class="mb-3">
                             <label>Status</label>

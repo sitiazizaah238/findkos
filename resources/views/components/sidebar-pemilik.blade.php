@@ -148,7 +148,7 @@
                     <li class="nav-item">
                         <a href="{{ route('pemilik.pembayaran.index') }}"
                             class="nav-link mb-1 d-flex align-items-center {{ request()->routeIs('pemilik.pembayaran.*') && !request()->routeIs('pemilik.verifikasi.*') ? 'active bg-primary text-white rounded' : 'text-dark' }}">
-                            <i class="bi bi-receipt me-2"></i> Manajemen Pembayaran
+                            <i class="bi bi-receipt me-2"></i> Metode Pembayaran
                         </a>
                     </li>
                     <li class="nav-item">

@@ -91,10 +91,7 @@
                             <input type="text" name="no_rekening" class="form-control">
                         </div>
 
-                        <div class="mb-3">
-                            <label>Gambar (QRIS)</label>
-                            <input type="file" name="gambar" class="form-control">
-                        </div>
+                     
 
                         <div class="mb-3">
                             <label>Status</label>
