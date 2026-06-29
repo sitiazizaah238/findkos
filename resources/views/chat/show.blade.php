@@ -223,11 +223,11 @@
         <div class="flex-grow-1 chat-page-wrapper">
             <div class="topbar d-flex justify-content-end align-items-center px-4 gap-1">
                 @if ($userRole === 'penyewa')
-                    @include('components.chat-icon-penyewa')
                     @include('components.notif-penyewa')
+                @include('components.chat-icon-penyewa')
                 @else
-                    @include('components.chat-icon-pemilik')
                     @include('components.notif-pemilik')
+                @include('components.chat-icon-pemilik')
                 @endif
 
                 <button type="button" class="btn text-white d-flex align-items-center" data-bs-toggle="modal"
@@ -263,6 +263,14 @@
                             <i class="bi bi-house me-1"></i>{{ $chat->kos->nama_kos ?? '-' }}
                         </small>
                     </div>
+
+                    <form action="{{ route('chat.destroy', $chat->id) }}" method="POST" class="ms-auto delete-chat-form">
+                        @csrf
+                        @method('DELETE')
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill btn-delete-chat" title="Hapus Obrolan">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </form>
                 </div>
 
                 {{-- Chat Messages (scrollable area) --}}
@@ -528,6 +536,28 @@
 
             // Poll setiap 3 detik
             setInterval(pollMessages, 3000);
+
+            // SweetAlert2 Delete Confirmation
+            const btnDeleteChat = document.querySelector('.btn-delete-chat');
+            if (btnDeleteChat) {
+                btnDeleteChat.addEventListener('click', function(e) {
+                    let form = this.closest('form');
+                    Swal.fire({
+                        title: 'Yakin hapus obrolan?',
+                        text: "Riwayat obrolan ini akan dihapus permanen!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Ya, hapus',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            form.submit();
+                        }
+                    });
+                });
+            }
         });
     </script>
 @endsection

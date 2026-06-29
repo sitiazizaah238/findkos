@@ -4,7 +4,18 @@
     <style>
         .chat-list-container {
             border-radius: 16px;
-            overflow: hidden;
+            background: white;
+        }
+
+        .chat-list-item:first-child {
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+        }
+
+        .chat-list-item:last-child {
+            border-bottom-left-radius: 16px;
+            border-bottom-right-radius: 16px;
+            border-bottom: none;
         }
 
         .chat-list-item {
@@ -109,8 +120,8 @@
 
         <div class="flex-grow-1">
             <div class="topbar d-flex justify-content-end align-items-center px-4 gap-1">
-                @include('components.chat-icon-penyewa')
                 @include('components.notif-penyewa')
+                @include('components.chat-icon-penyewa')
                 <button type="button" class="btn text-white d-flex align-items-center" data-bs-toggle="modal"
                     data-bs-target="#profileModal">
                     <span class="me-2">{{ Auth::user()->name }}</span>
@@ -135,41 +146,57 @@
                             $unread = $chat->unreadCountFor(Auth::id());
                             $latest = $chat->latestMessage;
                         @endphp
-                        <a href="{{ route('chat.show', $chat->id) }}"
-                            class="chat-list-item {{ $unread > 0 ? 'has-unread' : '' }}"
-                            data-chat-id="{{ $chat->id }}">
-                            <div class="chat-avatar">
-                                {{ strtoupper(substr($chat->pemilik->name, 0, 1)) }}
-                            </div>
-
-                            <div class="chat-info">
-                                <div class="chat-name">{{ $chat->pemilik->name }}</div>
-                                <div class="chat-kos-name">
-                                    <i class="bi bi-house me-1"></i>{{ $chat->kos->nama_kos ?? '-' }}
+                        <div class="chat-list-item {{ $unread > 0 ? 'has-unread' : '' }}" data-chat-id="{{ $chat->id }}">
+                            <a href="{{ route('chat.show', $chat->id) }}" class="d-flex flex-grow-1 align-items-center text-decoration-none text-dark" style="gap: 14px; min-width: 0;">
+                                <div class="chat-avatar">
+                                    {{ strtoupper(substr($chat->pemilik->name, 0, 1)) }}
                                 </div>
-                                <div class="chat-last-msg">
-                                    @if ($latest)
-                                        @if ($latest->sender_id === Auth::id())
-                                            <span class="text-muted">Anda: </span>
+
+                                <div class="chat-info">
+                                    <div class="chat-name">{{ $chat->pemilik->name }}</div>
+                                    <div class="chat-kos-name">
+                                        <i class="bi bi-house me-1"></i>{{ $chat->kos->nama_kos ?? '-' }}
+                                    </div>
+                                    <div class="chat-last-msg">
+                                        @if ($latest)
+                                            @if ($latest->sender_id === Auth::id())
+                                                <span class="text-muted">Anda: </span>
+                                            @endif
+                                            {{ Str::limit($latest->message, 50) }}
+                                        @else
+                                            Belum ada pesan
                                         @endif
-                                        {{ Str::limit($latest->message, 50) }}
-                                    @else
-                                        Belum ada pesan
+                                    </div>
+                                </div>
+
+                                <div class="chat-meta">
+                                    @if ($latest)
+                                        <span class="chat-time">
+                                            {{ $latest->created_at->isToday() ? $latest->created_at->format('H:i') : $latest->created_at->format('d/m') }}
+                                        </span>
+                                    @endif
+                                    @if ($unread > 0)
+                                        <span class="chat-badge">{{ $unread }}</span>
                                     @endif
                                 </div>
+                            </a>
+                            <div class="dropdown ms-2">
+                                <button class="btn btn-sm text-muted border-0 bg-transparent" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                                    <li>
+                                        <form action="{{ route('chat.destroy', $chat->id) }}" method="POST" class="delete-chat-form">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="button" class="dropdown-item text-danger btn-delete-chat">
+                                                <i class="bi bi-trash me-2"></i> Hapus Obrolan
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </div>
-
-                            <div class="chat-meta">
-                                @if ($latest)
-                                    <span class="chat-time">
-                                        {{ $latest->created_at->isToday() ? $latest->created_at->format('H:i') : $latest->created_at->format('d/m') }}
-                                    </span>
-                                @endif
-                                @if ($unread > 0)
-                                    <span class="chat-badge">{{ $unread }}</span>
-                                @endif
-                            </div>
-                        </a>
+                        </div>
                     @empty
                         <div class="empty-state">
                             <i class="bi bi-chat-square-text"></i>
@@ -216,6 +243,7 @@
                 }
 
                 let html = '';
+                const csrfToken = '{{ csrf_token() }}';
                 chats.forEach(chat => {
                     const unreadClass = chat.unread > 0 ? 'has-unread' : '';
                     const lastMsgHtml = chat.last_message
@@ -223,18 +251,36 @@
                         : 'Belum ada pesan';
 
                     html += `
-                        <a href="/chat/${chat.id}" class="chat-list-item ${unreadClass}" data-chat-id="${chat.id}">
-                            <div class="chat-avatar">${chat.partner_initial}</div>
-                            <div class="chat-info">
-                                <div class="chat-name">${escapeHtml(chat.partner_name)}</div>
-                                <div class="chat-kos-name"><i class="bi bi-house me-1"></i>${escapeHtml(chat.kos_name)}</div>
-                                <div class="chat-last-msg">${lastMsgHtml}</div>
+                        <div class="chat-list-item ${unreadClass}" data-chat-id="${chat.id}">
+                            <a href="/chat/${chat.id}" class="d-flex flex-grow-1 align-items-center text-decoration-none text-dark" style="gap: 14px; min-width: 0;">
+                                <div class="chat-avatar">${chat.partner_initial}</div>
+                                <div class="chat-info">
+                                    <div class="chat-name">${escapeHtml(chat.partner_name)}</div>
+                                    <div class="chat-kos-name"><i class="bi bi-house me-1"></i>${escapeHtml(chat.kos_name)}</div>
+                                    <div class="chat-last-msg">${lastMsgHtml}</div>
+                                </div>
+                                <div class="chat-meta">
+                                    ${chat.last_message_time ? `<span class="chat-time">${chat.last_message_time}</span>` : ''}
+                                    ${chat.unread > 0 ? `<span class="chat-badge">${chat.unread}</span>` : ''}
+                                </div>
+                            </a>
+                            <div class="dropdown ms-2">
+                                <button class="btn btn-sm text-muted border-0 bg-transparent" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
+                                    <li>
+                                        <form action="/chat/${chat.id}" method="POST" class="delete-chat-form">
+                                            <input type="hidden" name="_token" value="${csrfToken}">
+                                            <input type="hidden" name="_method" value="DELETE">
+                                            <button type="button" class="dropdown-item text-danger btn-delete-chat">
+                                                <i class="bi bi-trash me-2"></i> Hapus Obrolan
+                                            </button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </div>
-                            <div class="chat-meta">
-                                ${chat.last_message_time ? `<span class="chat-time">${chat.last_message_time}</span>` : ''}
-                                ${chat.unread > 0 ? `<span class="chat-badge">${chat.unread}</span>` : ''}
-                            </div>
-                        </a>
+                        </div>
                     `;
                 });
                 container.innerHTML = html;
@@ -258,6 +304,46 @@
                 })
                 .catch(err => console.error('Poll chat list error:', err));
             }
+
+            // Delegated click event for SweetAlert2 on delete buttons
+            container.addEventListener('click', function(e) {
+                const btnDelete = e.target.closest('.btn-delete-chat');
+                if (btnDelete) {
+                    e.preventDefault();
+                    let form = btnDelete.closest('form');
+                    Swal.fire({
+                        title: 'Yakin hapus obrolan?',
+                        text: "Riwayat obrolan ini akan dihapus permanen!",
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#d33',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Ya, hapus',
+                        cancelButtonText: 'Batal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            fetch(form.action, {
+                                method: 'POST',
+                                body: new FormData(form),
+                                headers: {
+                                    'X-Requested-With': 'XMLHttpRequest'
+                                }
+                            }).then(res => res.json()).then(data => {
+                                if(data.success) {
+                                    pollChatList();
+                                    Swal.fire({
+                                        title: 'Terhapus!',
+                                        text: data.message,
+                                        icon: 'success',
+                                        timer: 1500,
+                                        showConfirmButton: false
+                                    });
+                                }
+                            });
+                        }
+                    });
+                }
+            });
 
             // Poll setiap 3 detik
             setInterval(pollChatList, 3000);

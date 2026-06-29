@@ -19,6 +19,12 @@ class ChatController extends Controller
 
         $chats = Chat::with(['pemilik', 'kos', 'latestMessage'])
             ->where('penyewa_id', $userId)
+            ->where(function($q) {
+                $q->whereNull('penyewa_cleared_at')
+                  ->orWhereHas('messages', function($q2) {
+                      $q2->whereColumn('chat_messages.created_at', '>', 'chats.penyewa_cleared_at');
+                  });
+            })
             ->get()
             ->sortByDesc(function ($chat) {
                 return optional($chat->latestMessage)->created_at ?? $chat->created_at;
@@ -37,6 +43,12 @@ class ChatController extends Controller
 
         $chats = Chat::with(['penyewa', 'kos', 'latestMessage'])
             ->where('pemilik_id', $userId)
+            ->where(function($q) {
+                $q->whereNull('pemilik_cleared_at')
+                  ->orWhereHas('messages', function($q2) {
+                      $q2->whereColumn('chat_messages.created_at', '>', 'chats.pemilik_cleared_at');
+                  });
+            })
             ->get()
             ->sortByDesc(function ($chat) {
                 return optional($chat->latestMessage)->created_at ?? $chat->created_at;
@@ -53,12 +65,20 @@ class ChatController extends Controller
     {
         $userId = Auth::id();
 
-        $chat = Chat::with(['penyewa', 'pemilik', 'kos', 'messages.sender'])
+        $chat = Chat::with(['penyewa', 'pemilik', 'kos'])
             ->where(function ($q) use ($userId) {
                 $q->where('penyewa_id', $userId)
                   ->orWhere('pemilik_id', $userId);
             })
             ->findOrFail($id);
+
+        $clearedAt = Auth::user()->role === 'penyewa' ? $chat->penyewa_cleared_at : $chat->pemilik_cleared_at;
+        
+        $chat->setRelation('messages', $chat->messages()->with('sender')
+            ->when($clearedAt, function($q) use ($clearedAt) {
+                $q->where('created_at', '>', $clearedAt);
+            })->get()
+        );
 
         // Tandai semua pesan lawan sebagai terbaca
         ChatMessage::where('chat_id', $chat->id)
@@ -138,8 +158,13 @@ class ChatController extends Controller
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
+        $clearedAt = Auth::user()->role === 'penyewa' ? $chat->penyewa_cleared_at : $chat->pemilik_cleared_at;
+
         $messages = ChatMessage::with('sender')
             ->where('chat_id', $chat->id)
+            ->when($clearedAt, function($q) use ($clearedAt) {
+                $q->where('created_at', '>', $clearedAt);
+            })
             ->orderBy('created_at', 'asc')
             ->get()
             ->map(function ($msg) use ($userId) {
@@ -213,10 +238,22 @@ class ChatController extends Controller
         if ($userRole === 'penyewa') {
             $chats = Chat::with(['pemilik', 'kos', 'latestMessage'])
                 ->where('penyewa_id', $userId)
+                ->where(function($q) {
+                    $q->whereNull('penyewa_cleared_at')
+                      ->orWhereHas('messages', function($q2) {
+                          $q2->whereColumn('chat_messages.created_at', '>', 'chats.penyewa_cleared_at');
+                      });
+                })
                 ->get();
         } else {
             $chats = Chat::with(['penyewa', 'kos', 'latestMessage'])
                 ->where('pemilik_id', $userId)
+                ->where(function($q) {
+                    $q->whereNull('pemilik_cleared_at')
+                      ->orWhereHas('messages', function($q2) {
+                          $q2->whereColumn('chat_messages.created_at', '>', 'chats.pemilik_cleared_at');
+                      });
+                })
                 ->get();
         }
 
@@ -265,5 +302,33 @@ class ChatController extends Controller
         });
 
         return response()->json(['chats' => $result]);
+    }
+
+    /**
+     * Hapus chat (percakapan).
+     */
+    public function destroy($id)
+    {
+        $userId = Auth::id();
+        $chat = Chat::where(function ($q) use ($userId) {
+            $q->where('penyewa_id', $userId)
+              ->orWhere('pemilik_id', $userId);
+        })->findOrFail($id);
+
+        // Hapus pesan terkait terlebih dahulu jika tidak ada onDelete cascade
+        if (Auth::user()->role === 'penyewa') {
+            $chat->update(['penyewa_cleared_at' => now()]);
+        } else {
+            $chat->update(['pemilik_cleared_at' => now()]);
+        }
+
+        if (request()->ajax() || request()->wantsJson()) {
+            return response()->json(['success' => true, 'message' => 'Obrolan berhasil dihapus.']);
+        }
+
+        if (Auth::user()->role === 'penyewa') {
+            return redirect()->route('penyewa.chat.index')->with('success', 'Obrolan berhasil dihapus.');
+        }
+        return redirect()->route('pemilik.chat.index')->with('success', 'Obrolan berhasil dihapus.');
     }
 }

@@ -54,6 +54,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/chat/{id}/send-ajax', [ChatController::class, 'sendMessageAjax'])->name('chat.send.ajax');
     Route::get('/chat-unread-count', [ChatController::class, 'unreadCount'])->name('chat.unread.count');
     Route::get('/chat-list-json', [ChatController::class, 'chatListJson'])->name('chat.list.json');
+    Route::delete('/chat/{id}', [ChatController::class, 'destroy'])->name('chat.destroy');
 
     // profile
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

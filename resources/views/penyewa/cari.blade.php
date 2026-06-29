@@ -23,8 +23,8 @@
 
             {{-- ================= TOPBAR (SAMA KAYA PEMILIK) ================= --}}
             <div class="topbar d-flex justify-content-end align-items-center px-4 gap-1">
-                @include('components.chat-icon-penyewa')
                 @include('components.notif-penyewa')
+                @include('components.chat-icon-penyewa')
                 <button type="button" class="btn text-white d-flex align-items-center" data-bs-toggle="modal"
                     data-bs-target="#profileModal">
 

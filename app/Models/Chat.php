@@ -10,6 +10,8 @@ class Chat extends Model
         'penyewa_id',
         'pemilik_id',
         'kos_id',
+        'penyewa_cleared_at',
+        'pemilik_cleared_at',
     ];
 
     public function penyewa()
@@ -37,21 +39,24 @@ class Chat extends Model
         return $this->hasOne(ChatMessage::class)->latestOfMany();
     }
 
-    /**
-     * Hitung jumlah pesan yang belum dibaca oleh user tertentu.
-     */
     public function unreadCountFor(int $userId): int
     {
+        $clearedAt = null;
+        if ($this->penyewa_id === $userId) {
+            $clearedAt = $this->penyewa_cleared_at;
+        } elseif ($this->pemilik_id === $userId) {
+            $clearedAt = $this->pemilik_cleared_at;
+        }
+
         return $this->messages()
             ->where('sender_id', '!=', $userId)
             ->where('is_read', false)
+            ->when($clearedAt, function ($q) use ($clearedAt) {
+                $q->where('created_at', '>', $clearedAt);
+            })
             ->count();
     }
 
-    /**
-     * Jumlah CHAT (orang) yang punya pesan belum dibaca untuk user ini.
-     * Misal: 1 orang kirim 10 pesan → hitung 1, bukan 10.
-     */
     public static function totalUnreadFor(int $userId): int
     {
         return static::where(function ($q) use ($userId) {
@@ -60,7 +65,11 @@ class Chat extends Model
         })
         ->whereHas('messages', function ($q) use ($userId) {
             $q->where('sender_id', '!=', $userId)
-              ->where('is_read', false);
+              ->where('is_read', false)
+              ->whereRaw('(
+                  (chats.penyewa_id = ? AND (chats.penyewa_cleared_at IS NULL OR chat_messages.created_at > chats.penyewa_cleared_at)) OR
+                  (chats.pemilik_id = ? AND (chats.pemilik_cleared_at IS NULL OR chat_messages.created_at > chats.pemilik_cleared_at))
+              )', [$userId, $userId]);
         })
         ->count();
     }

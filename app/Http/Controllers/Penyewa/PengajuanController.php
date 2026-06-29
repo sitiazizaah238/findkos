@@ -54,6 +54,14 @@ class PengajuanController extends Controller
             'durasi' => 'required|integer|min:1'
         ]);
 
+        $cekSewaAktif = PengajuanSewa::where('user_id', Auth::id())
+            ->whereIn('status', ['aktif', 'jatuh_tempo'])
+            ->exists();
+
+        if ($cekSewaAktif) {
+            return back()->with('error', 'Anda masih memiliki sewa yang aktif. Selesaikan atau akhiri masa sewa terlebih dahulu sebelum mengajukan sewa baru.');
+        }
+
         $cek = PengajuanSewa::where('user_id', Auth::id())
             ->where('kamar_id', $request->kamar_id)
             ->whereIn('status', ['menunggu', 'disetujui'])

@@ -8,8 +8,8 @@
 
         <div class="flex-grow-1">
             <div class="topbar d-flex justify-content-end align-items-center px-4 gap-1">
-                @include('components.chat-icon-penyewa')
                 @include('components.notif-penyewa')
+                @include('components.chat-icon-penyewa')
                 <button type="button" class="btn text-white d-flex align-items-center" data-bs-toggle="modal"
                     data-bs-target="#profileModal">
 
@@ -355,9 +355,15 @@
                                                     ->where('kamar_id', $kamar->id)
                                                     ->whereIn('status', ['menunggu', 'disetujui'])
                                                     ->first();
+                                                $adaSewaAktif = $pengajuanUser->whereIn('status', ['aktif', 'jatuh_tempo'])->isNotEmpty();
                                             @endphp
 
-                                            @if ($kamar->status == 'tersedia' && !$sudahAjukan)
+                                            @if ($adaSewaAktif)
+                                                <button type="button" class="btn btn-secondary rounded-pill w-100 py-2"
+                                                    onclick="Swal.fire({icon: 'warning', title: 'Perhatian!', text: 'Anda masih memiliki sewa yang aktif. Selesaikan atau akhiri masa sewa terlebih dahulu sebelum mengajukan sewa baru.'})">
+                                                    Ajukan Sewa
+                                                </button>
+                                            @elseif ($kamar->status == 'tersedia' && !$sudahAjukan)
                                                 <button class="btn btn-primary rounded-pill w-100 py-2"
                                                     data-bs-toggle="modal"
                                                     data-bs-target="#ajukanModal{{ $kamar->id }}">
