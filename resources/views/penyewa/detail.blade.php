@@ -359,7 +359,7 @@
                                             @endphp
 
                                             @if ($adaSewaAktif)
-                                                <button type="button" class="btn btn-secondary rounded-pill w-100 py-2"
+                                                <button type="button" class="btn btn-primary rounded-pill w-100 py-2"
                                                     onclick="Swal.fire({icon: 'warning', title: 'Perhatian!', text: 'Anda masih memiliki sewa yang aktif. Selesaikan atau akhiri masa sewa terlebih dahulu sebelum mengajukan sewa baru.'})">
                                                     Ajukan Sewa
                                                 </button>

@@ -121,14 +121,26 @@
                 @include('components.notif-penyewa')
                 @include('components.chat-icon-penyewa')
 
-                <button type="button" class="btn text-white d-flex align-items-center gap-2" data-bs-toggle="modal"
+                <button type="button" class="btn text-white d-flex align-items-center" data-bs-toggle="modal"
                     data-bs-target="#profileModal">
 
-                    <span class="fw-semibold small">
+                    <span class="me-2">
                         {{ Auth::user()->name }}
                     </span>
 
-                    <i class="bi bi-person-circle fs-3"></i>
+                    @if (Auth::user()->photo)
+                        <img src="{{ asset('storage/' . Auth::user()->photo) }}"
+                            style="
+                width:40px;
+                height:40px;
+                border-radius:50%;
+                object-fit:cover;
+                border:2px solid white;
+            ">
+                    @else
+                        <i class="bi bi-person-circle fs-3"></i>
+                    @endif
+
                 </button>
             </div>
 
@@ -233,10 +245,10 @@
                                                         $item->pengajuan->tanggal_mulai ?? now(),
                                                     );
                                                     $durasi = $item->pengajuan->durasi ?? 0;
-                                                 $tanggalSelesai = $tanggalMulai
-    ->copy()
-    ->addMonths((int) $durasi)
-    ->subDay(); // 🔥 penting
+                                                    $tanggalSelesai = $tanggalMulai
+                                                        ->copy()
+                                                        ->addMonths((int) $durasi)
+                                                        ->subDay(); // 🔥 penting
                                                 @endphp
 
                                                 {{ $tanggalSelesai->format('d-m-Y') }}
