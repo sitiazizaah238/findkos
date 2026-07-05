@@ -363,6 +363,8 @@
                         showCancelButton: true,
                         confirmButtonText: 'Tolak Pembayaran',
                         cancelButtonText: 'Batal',
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
                         inputValidator: (value) => {
                             if (!value) {
                                 return 'Alasan wajib diisi!'
