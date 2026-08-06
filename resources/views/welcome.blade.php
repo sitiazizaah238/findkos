@@ -707,7 +707,14 @@
 
     <!-- FOOTER -->
     <footer class="bg-dark text-white text-center py-3">
-        © {{ date('Y') }} <strong>FindKos</strong> | Sistem Penyewaan Kamar Kos berbasis AI
+        <div class="mb-2">
+            <a href="{{ route('syarat-ketentuan') }}" class="text-white text-decoration-none mx-2">Syarat & Ketentuan</a>
+            <span class="text-secondary">|</span>
+            <a href="{{ route('kebijakan-privasi') }}" class="text-white text-decoration-none mx-2">Kebijakan Privasi</a>
+            <span class="text-secondary">|</span>
+            <a href="{{ route('kontak') }}" class="text-white text-decoration-none mx-2">Hubungi Kami</a>
+        </div>
+        <small>© {{ date('Y') }} <strong>FindKos</strong> | Sistem Penyewaan Kamar Kos berbasis AI</small>
     </footer>
     <script>
         // Reveal on scroll

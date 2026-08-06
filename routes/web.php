@@ -26,6 +26,16 @@ Route::get('/kontak', function () {
     return view('kontak');
 })->name('kontak');
 
+// ================= SYARAT & KETENTUAN =================
+Route::get('/syarat-ketentuan', function () {
+    return view('pages.syarat-ketentuan');
+})->name('syarat-ketentuan');
+
+// ================= KEBIJAKAN PRIVASI =================
+Route::get('/kebijakan-privasi', function () {
+    return view('pages.kebijakan-privasi');
+})->name('kebijakan-privasi');
+
 Route::post('/kontak/kirim', function (Illuminate\Http\Request $request) {
 
     // sementara dummy dulu (nanti bisa simpan ke DB / email)
@@ -118,6 +128,19 @@ Route::middleware('auth')->group(function () {
             '/admin/log-aktivitas',
             [App\Http\Controllers\Admin\LogAktivitasController::class, 'index']
         )->name('admin.log.index');
+
+        // ================= VERIFIKASI KTP =================
+        Route::get('/admin/verifikasi-ktp', [App\Http\Controllers\Admin\VerifikasiKtpController::class, 'index'])
+            ->name('admin.verifikasi-ktp.index');
+
+        Route::get('/admin/verifikasi-ktp/{id}', [App\Http\Controllers\Admin\VerifikasiKtpController::class, 'show'])
+            ->name('admin.verifikasi-ktp.show');
+
+        Route::post('/admin/verifikasi-ktp/{id}/approve', [App\Http\Controllers\Admin\VerifikasiKtpController::class, 'approve'])
+            ->name('admin.verifikasi-ktp.approve');
+
+        Route::post('/admin/verifikasi-ktp/{id}/reject', [App\Http\Controllers\Admin\VerifikasiKtpController::class, 'reject'])
+            ->name('admin.verifikasi-ktp.reject');
     });
 
 

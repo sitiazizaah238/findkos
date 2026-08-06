@@ -61,98 +61,173 @@
                     Rekapitulasi Data Pembayaran Penyewa
                 </small>
 
-                {{-- FILTER & EXPORT SEJARAH --}}
-                <form method="GET" action="{{ route('pemilik.laporan.index') }}" id="filterForm" class="mb-3">
-              <div class="row g-2 align-items-end">
-                        {{-- SEARCH DENGAN ICON --}}
-                        <div class="col-12 col-md-4">
-                            <div class="input-group">
-                                <input type="text" name="search" class="form-control border-secondary rounded-start"
-                                    placeholder="Cari penyewa / kamar..." value="{{ request('search') }}"
-                                    onkeyup="if(event.keyCode === 13){ this.form.submit(); }">
-                                <button type="submit" class="btn btn-secondary rounded-end">
-                                    <i class="bi bi-search"></i>
-                                </button>
+                {{-- STAT CARDS --}}
+                <div class="row mb-4">
+                    <div class="col-md-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center">
+                                <div class="rounded-circle bg-primary bg-opacity-10 p-3 me-3">
+                                    <i class="bi bi-receipt text-primary fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">Total Transaksi</div>
+                                    <div class="fw-bold fs-4">{{ $laporan->total() }}</div>
+                                </div>
                             </div>
                         </div>
-
-                        <div class="col-6 col-md-2">
-                            <label for="dari" class="form-label small text-muted mb-0">Dari Tanggal</label>
-                            <input type="date" name="dari" id="dari" class="form-control">
-                        </div>
-
-                        <div class="col-6 col-md-2">
-                            <label for="sampai" class="form-label small text-muted mb-0">Sampai Tanggal</label>
-                            <input type="date" name="sampai" id="sampai" class="form-control">
-                        </div>
-
-                        {{-- EXPORT PDF & EXCEL --}}
-                        <div class="col-12 col-md-4 d-flex flex-wrap justify-content-md-end gap-2">
-                            <a href="{{ route('pemilik.laporan.print', request()->query()) }}"
-                                class="btn btn-danger flex-fill flex-md-grow-0" target="_blank" data-no-loader>
-                                <i class="bi bi-file-pdf me-1"></i> Export PDF
-                            </a>
-
-                            <a href="{{ route('pemilik.laporan.excel', request()->query()) }}"
-                                class="btn btn-success flex-fill flex-md-grow-0" target="_blank" data-no-loader>
-                                <i class="bi bi-file-earmark-excel me-1"></i> Export Excel
-                            </a>
-                        </div>
-
                     </div>
-                </form>
+                    <div class="col-md-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center">
+                                <div class="rounded-circle bg-success bg-opacity-10 p-3 me-3">
+                                    <i class="bi bi-cash-stack text-success fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">Total Pendapatan</div>
+                                    <div class="fw-bold fs-4 text-success">Rp {{ number_format($totalKeseluruhan, 0, ',', '.') }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card shadow-sm border-0 rounded-4">
+                            <div class="card-body d-flex align-items-center">
+                                <div class="rounded-circle bg-info bg-opacity-10 p-3 me-3">
+                                    <i class="bi bi-building text-info fs-4"></i>
+                                </div>
+                                <div>
+                                    <div class="text-muted small">Total Kost Aktif</div>
+                                    <div class="fw-bold fs-4">{{ $daftarKos->count() }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- FILTER & EXPORT --}}
+                <div class="card shadow-sm rounded-4 border-0 mb-4">
+                    <div class="card-header bg-white border-bottom">
+                        <i class="bi bi-funnel me-2 text-primary"></i>
+                        <span class="fw-semibold">Filter & Export Data</span>
+                    </div>
+                    <div class="card-body">
+                        <form method="GET" action="{{ route('pemilik.laporan.index') }}" id="filterForm">
+                            <div class="row g-3 align-items-end">
+                                {{-- FILTER KOST --}}
+                                <div class="col-12 col-md-3">
+                                    <label for="kos_id" class="form-label small text-muted fw-medium">Filter Kost</label>
+                                    <select name="kos_id" id="kos_id" class="form-select border-primary" onchange="this.form.submit()">
+                                        <option value="">Semua Kost</option>
+                                        @foreach($daftarKos as $id => $nama)
+                                            <option value="{{ $id }}" {{ request('kos_id') == $id ? 'selected' : '' }}>
+                                                {{ $nama }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                {{-- SEARCH --}}
+                                <div class="col-12 col-md-3">
+                                    <label class="form-label small text-muted fw-medium">Cari Data</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-white border-primary">
+                                            <i class="bi bi-search text-primary"></i>
+                                        </span>
+                                        <input type="text" name="search" class="form-control border-primary"
+                                            placeholder="Nama penyewa / kamar..." value="{{ request('search') }}"
+                                            onkeyup="if(event.keyCode === 13){ this.form.submit(); }">
+                                    </div>
+                                </div>
+
+                                {{-- TANGGAL --}}
+                                <div class="col-6 col-md-2">
+                                    <label for="dari" class="form-label small text-muted fw-medium">Dari Tanggal</label>
+                                    <input type="date" name="dari" id="dari" class="form-control border-primary" value="{{ request('dari') }}">
+                                </div>
+
+                                <div class="col-6 col-md-2">
+                                    <label for="sampai" class="form-label small text-muted fw-medium">Sampai Tanggal</label>
+                                    <input type="date" name="sampai" id="sampai" class="form-control border-primary" value="{{ request('sampai') }}">
+                                </div>
+
+                                {{-- EXPORT --}}
+                                <div class="col-12 col-md-2 d-flex flex-wrap gap-2">
+                                    <a href="{{ route('pemilik.laporan.print', request()->query()) }}"
+                                        class="btn btn-danger flex-fill" target="_blank" data-no-loader>
+                                        <i class="bi bi-file-pdf me-1"></i> PDF
+                                    </a>
+                                    <a href="{{ route('pemilik.laporan.excel', request()->query()) }}"
+                                        class="btn btn-success flex-fill" target="_blank" data-no-loader>
+                                        <i class="bi bi-file-earmark-excel me-1"></i> Excel
+                                    </a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
 
 
                 {{-- TABLE --}}
-                <div class="card shadow-sm rounded-4">
-                    <div class="card-header bg-dark text-white">
-                        Data Laporan Pembayaran
+                <div class="card shadow-sm rounded-4 border-0">
+                    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="bi bi-table me-2"></i>Data Laporan Pembayaran
+                        </div>
+                        <span class="badge bg-white text-primary">{{ $laporan->total() }} data</span>
                     </div>
 
                     <div class="table-responsive" style="overflow-x:auto;">
-                        <table class="table table-bordered mb-0 text-center align-middle" style="min-width:800px;">
+                        <table class="table table-hover mb-0 text-center align-middle" style="min-width:850px;">
 
-                            <thead class="table-light">
+                            <thead class="table-primary">
                                 <tr>
-                                    <th>No</th>
+                                    <th style="width:50px;">No</th>
                                     <th>Nama Penyewa</th>
                                     <th>Nama Kamar</th>
                                     <th>Durasi</th>
                                     <th>Tanggal Bayar</th>
                                     <th>Metode Pembayaran</th>
-                                    <th>Total Bayar</th>
+                                    <th style="width:150px;">Total Bayar</th>
                                 </tr>
                             </thead>
 
                             <tbody>
                                 @forelse($laporan as $item)
-                                    <tr>
-                                        <td>{{ $laporan->firstItem() + $loop->index }}</td>
-                                        <td>{{ optional($item->pengajuan->penyewa)->name }}</td>
-                                        <td>{{ $item->pengajuan->kamar->nama_kamar }}</td>
+                                    <tr class="{{ $loop->even ? 'table-light' : '' }}">
+                                        <td class="text-muted">{{ $laporan->firstItem() + $loop->index }}</td>
+                                        <td class="text-start fw-medium">{{ optional($item->pengajuan->penyewa)->name ?? '-' }}</td>
+                                        <td class="text-start">{{ $item->pengajuan->kamar->nama_kamar ?? '-' }}</td>
                                         <td>
-                                            {{ PengajuanSewa::formatDurasiByTipe((int) ($item->durasi_tagihan ?? 1), optional($item->pengajuan->kamar)->tipe_harga) }}
+                                            <span class="badge bg-info text-dark">
+                                                {{ PengajuanSewa::formatDurasiByTipe((int) ($item->durasi_tagihan ?? 1), optional($item->pengajuan->kamar)->tipe_harga) }}
+                                            </span>
                                         </td>
                                         <td>{{ $item->created_at->format('d M Y') }}</td>
-                                        <td>{{ $item->metode->nama_metode }}</td>
-                                        <td class="fw-semibold text-success">
+                                        <td>
+                                            <i class="bi bi-credit-card me-1 text-muted"></i>
+                                            {{ $item->metode->nama_metode ?? '-' }}
+                                        </td>
+                                        <td class="fw-bold text-success">
                                             Rp {{ number_format($item->nominal_tagihan ?? 0, 0, ',', '.') }}
                                         </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="7">Belum ada data pembayaran</td>
+                                        <td colspan="7" class="py-4 text-muted">
+                                            <i class="bi bi-inbox fs-1 d-block mb-2"></i>
+                                            Belum ada data pembayaran
+                                        </td>
                                     </tr>
                                 @endforelse
                             </tbody>
 
                             @if ($laporan->count())
                                 <tfoot>
-                                    <tr class="table-light fw-bold">
-                                        <td colspan="6" class="text-end">
+                                    <tr class="table-success fw-bold">
+                                        <td colspan="6" class="text-end border-top border-2 border-success">
                                             Total Halaman Ini
                                         </td>
-                                        <td class="text-success">
+                                        <td class="text-end border-top border-2 border-success">
                                             Rp
                                             {{ number_format($laporan->sum(fn($i) => $i->nominal_tagihan ?? 0), 0, ',', '.') }}
                                         </td>
@@ -165,8 +240,13 @@
                 </div>
 
                 {{-- PAGINATION --}}
-                <div class="mt-3">
-                    {{ $laporan->links() }}
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted small">
+                        Menampilkan {{ $laporan->firstItem() }} - {{ $laporan->lastItem() }} dari {{ $laporan->total() }} data
+                    </div>
+                    <div>
+                        {{ $laporan->withQueryString()->links() }}
+                    </div>
                 </div>
 
             </div>

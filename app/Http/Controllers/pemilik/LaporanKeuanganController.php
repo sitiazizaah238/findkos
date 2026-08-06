@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Models\Pembayaran;
+use App\Models\Kos;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Exports\LaporanKeuanganExport;
@@ -66,6 +67,13 @@ class LaporanKeuanganController extends Controller
                 });
             })
 
+            // 🏠 FILTER KOST
+            ->when($request->kos_id, function ($query) use ($request) {
+                $query->whereHas('pengajuan', function ($q) use ($request) {
+                    $q->where('kos_id', $request->kos_id);
+                });
+            })
+
             // 📅 FILTER DURASI
             ->when($request->durasi, function ($query) use ($request) {
                 $query->where('durasi_tagihan', $request->durasi);
@@ -91,13 +99,16 @@ class LaporanKeuanganController extends Controller
             ->paginate(5)
             ->withQueryString();
 
-        $totalKeseluruhan = $laporan->sum(function ($item) {
-            return $item->nominal_tagihan ?? 0;
-        });
+        // Hitung total dari SEMUA data (bukan per halaman)
+        $totalKeseluruhan = $this->getQuery($request)->sum('nominal_tagihan');
+
+        $daftarKos = Kos::where('user_id', Auth::id())
+            ->where('status', 'disetujui')
+            ->pluck('nama_kos', 'id');
 
         return view(
             'pemilik.laporan.index',
-            compact('laporan', 'totalKeseluruhan')
+            compact('laporan', 'totalKeseluruhan', 'daftarKos')
         );
     }
 
@@ -115,9 +126,16 @@ class LaporanKeuanganController extends Controller
             return $item->nominal_tagihan ?? 0;
         });
 
+        $namaKos = null;
+        if ($request->filled('kos_id')) {
+            $namaKos = Kos::where('id', $request->kos_id)
+                ->where('user_id', Auth::id())
+                ->value('nama_kos');
+        }
+
         $pdf = Pdf::loadView(
             'pemilik.laporan.pdf',
-            compact('laporan', 'totalKeseluruhan', 'tanggalCetak', 'periode')
+            compact('laporan', 'totalKeseluruhan', 'tanggalCetak', 'periode', 'namaKos')
         )
             ->setPaper('a4', 'portrait');
 
@@ -136,10 +154,17 @@ class LaporanKeuanganController extends Controller
         $tanggalCetak = now()->translatedFormat('d M Y H:i');
         $fileTanggal = now()->format('Ymd_His');
 
+        $namaKos = null;
+        if ($request->filled('kos_id')) {
+            $namaKos = Kos::where('id', $request->kos_id)
+                ->where('user_id', Auth::id())
+                ->value('nama_kos');
+        }
+
         $filename = 'laporan-keuangan_' . $periode['slug'] . '_cetak-' . $fileTanggal . '.xlsx';
 
         return Excel::download(
-            new LaporanKeuanganExport($laporan, $periode['label'], $tanggalCetak),
+            new LaporanKeuanganExport($laporan, $periode['label'], $tanggalCetak, $namaKos),
             $filename
         );
     }

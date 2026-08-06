@@ -164,6 +164,23 @@
                                     </div>
                                 </div>
 
+                                {{-- CHECKLIST PERSETUJUAN --}}
+                                <div class="col-md-12 mt-4">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" name="agreed_terms"
+                                            id="agreed_terms" value="1" {{ old('agreed_terms') ? 'checked' : '' }}>
+                                        <label class="form-check-label" for="agreed_terms">
+                                            Saya menyetujui <a href="{{ route('syarat-ketentuan') }}" target="_blank"
+                                                class="text-primary fw-bold">Syarat & Ketentuan</a>
+                                            dan <a href="{{ route('kebijakan-privasi') }}" target="_blank"
+                                                class="text-primary fw-bold">Kebijakan Privasi</a> FindKos.
+                                        </label>
+                                    </div>
+                                    @error('agreed_terms')
+                                        <div class="text-danger small mt-1">{{ $message }}</div>
+                                    @enderror
+                                </div>
+
                             </div>
 
                             <div class="mt-4 d-flex gap-2">

@@ -17,7 +17,13 @@ class User extends Authenticatable
         'alamat',
         'password',
         'role',
-        'status'
+        'status',
+        'photo',
+        'foto_ktp',
+        'selfie_ktp',
+        'tanggal_lahir',
+        'status_verifikasi',
+        'verifikasi_catatan',
     ];
 
     protected $hidden = [

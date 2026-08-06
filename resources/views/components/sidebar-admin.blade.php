@@ -151,6 +151,22 @@
             </li>
 
             <li class="nav-item">
+                <a href="{{ route('admin.verifikasi-ktp.index') }}"
+                    class="nav-link
+                    {{ request()->routeIs('admin.verifikasi-ktp.*') ? 'active text-white' : 'text-dark' }}">
+
+                    <i class="bi bi-shield-check"></i>
+                    Verifikasi KTP
+                    @php
+                        $pendingKtp = \App\Models\User::where('role', 'pemilik')->where('status_verifikasi', 'pending')->count();
+                    @endphp
+                    @if($pendingKtp > 0)
+                        <span class="badge bg-danger ms-auto">{{ $pendingKtp }}</span>
+                    @endif
+                </a>
+            </li>
+
+            <li class="nav-item">
                 <a href="{{ route('admin.kos.index') }}"
                     class="nav-link
                     {{ request()->routeIs('admin.kos.*') ? 'active text-white' : 'text-dark' }}">

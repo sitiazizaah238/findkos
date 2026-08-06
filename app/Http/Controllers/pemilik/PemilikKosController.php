@@ -32,6 +32,13 @@ class PemilikKosController extends Controller
     // ================= FORM TAMBAH =================
     public function create()
     {
+        $user = Auth::user();
+
+        if ($user->status_verifikasi !== 'disetujui') {
+            return redirect()->route('pemilik.kos.index')
+                ->with('error', 'Akun Anda belum terverifikasi. Silakan lengkapi data KTP dan tunggu persetujuan admin sebelum dapat membuat kost.');
+        }
+
         return view('pemilik.kos.create');
     }
 
@@ -44,7 +51,10 @@ class PemilikKosController extends Controller
             'latitude' => 'nullable|string',
             'longitude' => 'nullable|string',
             'tipe_kos' => 'required',
-            'foto.*' => 'image|mimes:jpg,jpeg,png|max:2048'
+            'foto.*' => 'image|mimes:jpg,jpeg,png|max:2048',
+            'agreed_terms' => 'accepted',
+        ], [
+            'agreed_terms.accepted' => 'Anda harus menyetujui Syarat & Ketentuan dan Kebijakan Privasi',
         ]);
 
         $fotoPaths = [];
@@ -70,6 +80,7 @@ class PemilikKosController extends Controller
             'deskripsi' => $request->deskripsi,
             'fasilitas' => $request->fasilitas,
             'foto' => $fotoPaths,
+            'agreed_terms' => true,
             'status' => 'menunggu'
         ]);
 

@@ -25,7 +25,8 @@ class Kos extends Model
         'edit_request_alasan',
         'edit_requested_at',
         'latitude',
-        'longitude'
+        'longitude',
+        'agreed_terms',
     ];
 
     protected $casts = [

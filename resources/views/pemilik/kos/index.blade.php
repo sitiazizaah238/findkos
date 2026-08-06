@@ -244,6 +244,22 @@
                     <small class="text-muted"> Manajemen Kos / Data Kos</small>
                 </div>
 
+                {{-- ALERT VERIFIKASI --}}
+                @if(Auth::user()->status_verifikasi != 'disetujui')
+                    <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+                        <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                        <div>
+                            <strong>Akun belum terverifikasi!</strong>
+                            @if(Auth::user()->status_verifikasi == 'pending')
+                                KTP Anda sedang dalam proses verifikasi oleh admin. Anda belum dapat membuat kost baru.
+                            @else
+                                Verifikasi KTP Anda ditolak. <strong>Catatan:</strong> {{ Auth::user()->verifikasi_catatan }}
+                                <br>Silakan daftar ulang dengan KTP yang valid.
+                            @endif
+                        </div>
+                    </div>
+                @endif
+
               <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2 header-kos">
                     {{-- KIRI (SEARCH MOBILE) --}}
                     <form action="{{ route('pemilik.kos.index') }}" method="GET" class="search-mobile">
@@ -257,9 +273,11 @@
                     </form>
 
                     {{-- KANAN (TOMBOL TAMBAH) --}}
-                    <a href="{{ route('pemilik.kos.create') }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Tambah Kos Baru
-                    </a>
+                    @if(Auth::user()->status_verifikasi == 'disetujui')
+                        <a href="{{ route('pemilik.kos.create') }}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle me-1"></i> Tambah Kos Baru
+                        </a>
+                    @endif
 
                 </div>
 
